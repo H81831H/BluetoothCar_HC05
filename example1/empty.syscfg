@@ -1,0 +1,62 @@
+/**
+ * ================ empty.syscfg ================
+ * 循迹+电机驱动整合 —— MSPM0G3507 SysConfig 工程 (TB6612版)
+ *
+ * ⚠️ 注意: ti_msp_dl_config.c/h 由手写维护，不再由 SysConfig 生成。
+ *   本文件仅供记录外设分配和引脚映射，不可用于重新生成代码。
+ *
+ * @cliArgs --device "MSPM0G350X" --package "LQFP-64(PM)" --part "Default" --product "mspm0_sdk@2.01.00.03"
+ * @versions {"tool":"1.19.0+3426"}
+ *
+ * === 当前外设/引脚分配 ===
+ *
+ * [TB6612 电机驱动]
+ *   PWM     → TIMG6 (20kHz, period=1599)
+ *   PWMA    → PB2  = TIMG6_CCP0 (PINCM15)
+ *   PWMB    → PB3  = TIMG6_CCP1 (PINCM16)
+ *   AIN1    → PA13 = GPIO 输出 (PINCM35)
+ *   AIN2    → PA12 = GPIO 输出 (PINCM34)
+ *   BIN1    → PB17 = GPIO 输出 (PINCM43)
+ *   BIN2    → PA17 = GPIO 输出 (PINCM39)
+ *
+ * [编码器 — GPIO 中断 + 软件正交解码]
+ *   电机A(L) A相 → PA26 (PINCM59), B相 → PA25 (PINCM55)  → GPIOA_INT
+ *   电机B(R) A相 → PB24 (PINCM52), B相 → PB20 (PINCM48)  → GPIOB_INT
+ *
+ * [八路灰度传感器 — GPIO]
+ *   AD0  → PB8  推挽输出 (PINCM25)
+ *   AD1  → PA8  推挽输出 (PINCM19)
+ *   AD2  → PA24 推挽输出 (PINCM54)
+ *   OUT  → PB9  浮空输入  (PINCM26)
+ *
+ * [控制定时器]
+ *   TIMG12 → 200Hz (5ms) 内部定时, 无外部引脚
+ *
+ * [HC-05 蓝牙 — UART2 (HOST)]
+ *   TX → PB15 (IOMUX PINCM32, PF2=UART2_TX)
+ *   RX → PB16 (IOMUX PINCM33, PF2=UART2_RX)
+ *   波特率: 9600, 无 DMA (仅阻塞发送)
+ *   模块: bluetooth_HOST/
+ */
+
+const PWM    = scripting.addModule("/ti/driverlib/PWM", {}, false);
+const PWM1   = PWM.addInstance();
+const SYSCTL = scripting.addModule("/ti/driverlib/SYSCTL");
+const Board  = scripting.addModule("/ti/driverlib/Board", {}, false);
+
+/* ---- TB6612 电机 PWM (TIMG6) ---- */
+PWM1.$name                      = "PWM";
+PWM1.peripheral.$assign         = "TIMG6";
+PWM1.clockDivider               = 1;
+PWM1.clockPrescale              = 1;
+PWM1.peripheral.ccp0Pin.$assign = "PB2";
+PWM1.peripheral.ccp1Pin.$assign = "PB3";
+
+SYSCTL.forceDefaultClkConfig = true;
+
+/* Pinmux */
+PWM1.peripheral.$suggestSolution           = "TIMG6";
+Board.peripheral.$suggestSolution          = "DEBUGSS";
+Board.peripheral.swclkPin.$suggestSolution = "PA20";
+Board.peripheral.swdioPin.$suggestSolution = "PA19";
+SYSCTL.peripheral.$suggestSolution         = "SYSCTL";

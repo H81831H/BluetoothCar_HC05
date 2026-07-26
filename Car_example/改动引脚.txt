@@ -1,0 +1,33 @@
+TB6612		    TI引脚
+AIN1			PA13  
+AIN2			PA12  
+BIN1			PB17  
+BIN2			PA17  
+PWMA		    PB2
+PWMB		    PB3
+
+八路灰度		TI引脚
+OUT       	 	PB9
+AD0			    PB8
+AD1			    PA8
+AD2			    PA24
+
+
+双路驱动接线：
+    电机B引脚       =>    TB6612 + M0G3507
+    马达-/M1       =>    BO1
+    马达+/M2       =>    BO2 
+    GND           =>     GND
+    VCC           =>     VCC
+    A相/信号1      =>     PB24
+    B相/信号2      =>     PB20
+
+    电机A引脚       =>    TB6612 + M0G3507
+    马达-/M1       =>    AO1
+    马达+/M2       =>    AO2 
+    GND           =>     GND
+    VCC           =>     VCC
+    A相/信号1      =>     PA26
+    B相/信号2      =>     PA25
+
+
